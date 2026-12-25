@@ -61,7 +61,7 @@ function RunMonthDialog({ onClose }: { onClose: () => void }) {
     if (seedN === null) return setError('The seed is a whole number, e.g. 42.');
     if (customersN === null || customersN < 1 || customersN > 30) return setError('Choose between 1 and 30 customers.');
     setError(null);
-    const body: DemoRunIn = { seed: seedN, customers: customersN, months: 1, speed };
+    const body: DemoRunIn = { seed: seedN, customers: customersN, months: 1, speed, showcase: false };
     const result = await run((c) => c.runDemo(body));
     if (result.ok) {
       const label = SPEEDS.find((s) => s.value === result.data.speed)?.label ?? `${result.data.speed}× speed`;

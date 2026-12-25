@@ -2,6 +2,7 @@ import "server-only";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { isDemo } from "./demo";
 
 // Local SQLite store. Swap for Postgres (same tables) before deploying to a serverless host.
 const SCHEMA = `
@@ -99,8 +100,12 @@ function migrate(db: Database.Database) {
 }
 
 function open() {
-  const dir = path.join(process.cwd(), "data");
+  // On Vercel the app folder is read-only; /tmp is writable but temporary (data resets when the instance restarts).
+  const dir = process.env.VERCEL ? "/tmp/pulse-data" : isDemo() ? path.join(process.cwd(), "data-demo") : path.join(process.cwd(), "data");
   fs.mkdirSync(dir, { recursive: true });
+  // View-only demo: start from the bundled Maple Comfort copy (lib/demo.ts).
+  const file = path.join(dir, "app.db");
+  if (isDemo() && !fs.existsSync(file)) fs.copyFileSync(path.join(process.cwd(), "demo", "maple-demo.db"), file);
   const db = new Database(path.join(dir, "app.db"));
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");

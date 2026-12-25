@@ -2,6 +2,7 @@
 // 10 minutes it checks which businesses have passed 7am today in their own time zone and sends each its briefing once.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.VERCEL) return; // serverless: no long-lived process to keep a clock in
   const g = globalThis as unknown as { __pulseBriefingClock?: NodeJS.Timeout };
   if (g.__pulseBriefingClock) return; // one clock per server process, even across reloads in development
   const { briefingTick } = await import("./lib/briefing");

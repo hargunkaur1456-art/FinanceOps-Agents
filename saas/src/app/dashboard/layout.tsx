@@ -3,6 +3,7 @@ import { businessFor, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Nav } from "@/components/Dashboard";
 import { financeAvailable, financeFlow } from "@/lib/finance";
+import { DEMO_MESSAGE, isDemo } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,16 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       ])
     : 0;
   return (
+    <>
+    {isDemo() && (
+      <div role="note" style={{ padding: "6px 12px", textAlign: "center", fontSize: 13, fontWeight: 600, background: "#3FC1B8", color: "#03161B" }}>
+        Demo · Maple Comfort is a made-up business with synthetic data. {DEMO_MESSAGE}
+      </div>
+    )}
     <div className="shell">
       <Nav business={b.profile.name} agentName={b.profile.receptionist.name} live={b.status === "live"} needs={waiting.n + money} urgent={waiting.u ?? 0} timezone={b.profile.timezone} />
       <main className="page">{children}</main>
     </div>
+    </>
   );
 }

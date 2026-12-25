@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader } from "next/font/google";
 import { redirect } from "next/navigation";
 import { businessFor, currentUser } from "@/lib/auth";
+import { isDemo } from "@/lib/demo";
 import { LandingPage } from "./LandingPage";
 
 // The landing's headline face: a book serif, used at regular weight for headings only.
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 // Landing page → Get Started (sign-up) → onboarding. Signed-in owners go straight to their dashboard or setup.
 export default async function Home() {
   const u = await currentUser();
-  if (u) redirect(businessFor(u.id).onboarding_step === "done" ? "/dashboard" : "/onboarding");
+  if (u && !isDemo()) redirect(businessFor(u.id).onboarding_step === "done" ? "/dashboard" : "/onboarding");
   return (
     <div className={serif.variable}>
       <LandingPage />

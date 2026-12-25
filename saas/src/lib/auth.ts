@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, newId, now } from "./db";
+import { isDemo } from "./demo";
 import { emptyProfile, parseProfile, type Profile } from "./profile";
 
 const COOKIE = "pickup_session";
@@ -78,6 +79,8 @@ export async function endSession() {
 }
 
 export async function currentUser(): Promise<User | null> {
+  // View-only demo: every visitor is the demo business's owner (the bundled copy has exactly one user).
+  if (isDemo()) return (db.prepare("SELECT id, email, name FROM users ORDER BY created_at LIMIT 1").get() as User | undefined) ?? null;
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const row = db
