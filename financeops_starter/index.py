@@ -21,6 +21,7 @@ if os.environ.get("VERCEL"):
     os.environ.setdefault("FINANCEOPS_DB", target)
     os.environ.setdefault("FINANCEOPS_ENABLE_DEMO", "1")
     os.environ.setdefault("FINANCEOPS_READONLY", "1")
+    os.environ.setdefault("FINANCEOPS_EXTRA_HOSTS", "*.vercel.app")  # api.py otherwise answers only to localhost
     os.environ.pop("ANTHROPIC_API_KEY", None)  # never call a model from the public demo
 
 from api import create_app  # noqa: E402  (the environment above must be set first)

@@ -227,9 +227,11 @@ def create_app(db_path=_FROM_ENV, owner_token=_FROM_ENV, enable_demo=_FROM_ENV,
     # Only answer to local names. Blocks DNS rebinding: a web page that points
     # its own host name at 127.0.0.1 gets a 400 instead of the token-free demo
     # routes. "testserver" is the name FastAPI's TestClient uses.
+    # FINANCEOPS_EXTRA_HOSTS (comma separated, e.g. "*.vercel.app") adds hosted names; index.py sets it on Vercel.
     from starlette.middleware.trustedhost import TrustedHostMiddleware
+    extra_hosts = [h.strip() for h in os.environ.get("FINANCEOPS_EXTRA_HOSTS", "").split(",") if h.strip()]
     app.add_middleware(TrustedHostMiddleware,
-                       allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+                       allowed_hosts=["127.0.0.1", "localhost", "testserver", *extra_hosts])
 
     # Turn domain errors into HTTP status codes in one place.
     @app.exception_handler(NotFound)
